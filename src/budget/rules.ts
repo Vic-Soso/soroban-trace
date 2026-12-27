@@ -100,33 +100,55 @@ export function evaluateBudget(
 
 export interface ResourceDelta {
   metric: string;
-  baseline: number;
-  current: number;
-  delta: number;
+  baseline: number | string;
+  current: number | string;
+  delta: number | string;
   percentChange: number | null;
+}
+
+function diffBigIntMetric(metric: string, baselineStr: string, currentStr: string): ResourceDelta {
+  const b = BigInt(baselineStr);
+  const c = BigInt(currentStr);
+  const delta = c - b;
+  let percentChange: number | null = null;
+  if (b !== 0n) {
+    const absDelta = delta < 0n ? -delta : delta;
+    const absB = b < 0n ? -b : b;
+    const sign = (delta < 0n) !== (b < 0n) ? -1 : 1;
+    const scaled = (absDelta * 10000n + absB / 2n) / absB;
+    const value = Number(scaled) / 100;
+    percentChange = value === 0 ? 0 : sign * value;
+  }
+  return {
+    metric,
+    baseline: b.toString(),
+    current: c.toString(),
+    delta: delta.toString(),
+    percentChange,
+  };
 }
 
 /**
  * Computes deltas between a baseline ResourceSummary and a current ResourceSummary.
  */
 export function diffResources(baseline: ResourceSummary, current: ResourceSummary): ResourceDelta[] {
-  const fields: Array<[string, number, number]> = [
-    ["cpuInstructions", baseline.cpuInstructions, current.cpuInstructions],
-    ["readBytes", baseline.readBytes, current.readBytes],
-    ["writeBytes", baseline.writeBytes, current.writeBytes],
-    ["minResourceFee", Number(baseline.minResourceFee), Number(current.minResourceFee)],
-    ["readOnlyKeys", baseline.readOnlyKeys, current.readOnlyKeys],
-    ["readWriteKeys", baseline.readWriteKeys, current.readWriteKeys],
-    ["eventCount", baseline.eventCount, current.eventCount],
-  ];
-
-  return fields.map(([metric, b, c]) => ({
+  const numericDelta = (metric: string, b: number, c: number): ResourceDelta => ({
     metric,
     baseline: b,
     current: c,
     delta: c - b,
     percentChange: b === 0 ? null : Number((((c - b) / b) * 100).toFixed(2)),
-  }));
+  });
+
+  return [
+    numericDelta("cpuInstructions", baseline.cpuInstructions, current.cpuInstructions),
+    numericDelta("readBytes", baseline.readBytes, current.readBytes),
+    numericDelta("writeBytes", baseline.writeBytes, current.writeBytes),
+    diffBigIntMetric("minResourceFee", baseline.minResourceFee, current.minResourceFee),
+    numericDelta("readOnlyKeys", baseline.readOnlyKeys, current.readOnlyKeys),
+    numericDelta("readWriteKeys", baseline.readWriteKeys, current.readWriteKeys),
+    numericDelta("eventCount", baseline.eventCount, current.eventCount),
+  ];
 }
 
 /**

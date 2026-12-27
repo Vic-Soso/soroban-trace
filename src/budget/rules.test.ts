@@ -48,3 +48,28 @@ test("diffResources calculates deltas and percentages", () => {
   assert.equal(cpu?.delta, 25_000);
   assert.equal(cpu?.percentChange, 50);
 });
+
+test("diffResources preserves BigInt precision for minResourceFee deltas", () => {
+  const largeBase: ResourceSummary = { ...SAMPLE, minResourceFee: "9007199254740993" };
+  const largeNext: ResourceSummary = { ...SAMPLE, minResourceFee: "9007199254740994" };
+  const largeDiffs = diffResources(largeBase, largeNext);
+  const largeFee = largeDiffs.find((d) => d.metric === "minResourceFee");
+  assert.equal(largeFee?.baseline, "9007199254740993");
+  assert.equal(largeFee?.current, "9007199254740994");
+  assert.equal(largeFee?.delta, "1");
+  assert.doesNotThrow(() => JSON.stringify(largeDiffs));
+
+  const reduced = diffResources(
+    { ...SAMPLE, minResourceFee: "200000" },
+    { ...SAMPLE, minResourceFee: "150000" },
+  ).find((d) => d.metric === "minResourceFee");
+  assert.equal(reduced?.delta, "-50000");
+  assert.equal(reduced?.percentChange, -25);
+
+  const fromZero = diffResources(
+    { ...SAMPLE, minResourceFee: "0" },
+    { ...SAMPLE, minResourceFee: "1000" },
+  ).find((d) => d.metric === "minResourceFee");
+  assert.equal(fromZero?.delta, "1000");
+  assert.equal(fromZero?.percentChange, null);
+});
