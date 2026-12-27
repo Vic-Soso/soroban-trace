@@ -1,0 +1,23 @@
+# Code owners aligned with the five modules in .github/labeler.yml.
+# See CONTRIBUTING.md for the Module Ownership Map.
+
+# Module 1 — XDR Decoder & Footprint (module:xdr-decoder)
+/src/decoder/ @Mike008-Div
+
+# Module 2 — RPC Simulation Client (module:simulator)
+/src/simulator/ @Mike008-Div
+
+# Module 3 — Budget Rules & Diffing (module:budget-rules)
+/src/budget/ @Mike008-Div
+
+# Module 4 — CLI & Formatters (module:cli)
+/src/cli/ @Mike008-Div
+/src/index.ts @Mike008-Div
+/src/types.ts @Mike008-Div
+
+# Module 5 — Fixtures, Docs & DX (module:docs-dx)
+/fixtures/ @Mike008-Div
+/docs/ @Mike008-Div
+/scripts/ @Mike008-Div
+/.github/ @Mike008-Div
+/.devcontainer/ @Mike008-Div
