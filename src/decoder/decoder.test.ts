@@ -13,6 +13,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { decodeEnvelope } from "./envelope.js";
+import { summarizeLedgerKey } from "./footprint.js";
 import { formatScVal, stringifyScVal } from "./scval.js";
 
 const SAMPLE_CONTRACT = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
@@ -68,4 +69,21 @@ test("decodeEnvelope parses Soroban invokeHostFunction transaction", () => {
 
 test("decodeEnvelope rejects empty XDR input", () => {
   assert.throws(() => decodeEnvelope("   "), /empty/);
+});
+
+test("summarizeLedgerKey includes keySummary for contractData keys", () => {
+  const contractAddr = new Address(SAMPLE_CONTRACT).toScAddress();
+  const ledgerKey = xdr.LedgerKey.contractData(
+    new xdr.LedgerKeyContractData({
+      contract: contractAddr,
+      key: xdr.ScVal.scvSymbol("balance"),
+      durability: xdr.ContractDataDurability.persistent(),
+    }),
+  );
+
+  const summary = summarizeLedgerKey(ledgerKey);
+  assert.equal(summary.kind, "contractData");
+  assert.equal(summary.durability, "persistent");
+  assert.equal(summary.contractId, SAMPLE_CONTRACT);
+  assert.deepEqual(summary.keySummary, { type: "symbol", value: "balance" });
 });

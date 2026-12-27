@@ -14,6 +14,7 @@ export interface LedgerKeySummary {
   kind: string;
   durability?: "persistent" | "temporary";
   contractId?: string;
+  keySummary?: ScValSummary;
   hashHex?: string;
   rawXdr: string;
 }

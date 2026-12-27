@@ -1,5 +1,6 @@
 import { Address, xdr } from "@stellar/stellar-sdk";
 import type { AuthEntrySummary, LedgerKeySummary, ResourceFootprint } from "../types.js";
+import { formatScVal } from "./scval.js";
 
 /**
  * Summarizes a single LedgerKey XDR entry into a readable object.
@@ -14,6 +15,7 @@ export function summarizeLedgerKey(key: xdr.LedgerKey): LedgerKeySummary {
       kind,
       durability: dur,
       contractId: Address.fromScAddress(data.contract()).toString(),
+      keySummary: formatScVal(data.key()),
       rawXdr,
     };
   }
