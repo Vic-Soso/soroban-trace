@@ -127,3 +127,10 @@ test("decodeEnvelope includes the hex hash of a memoHash", () => {
   const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.hash(hash)), Networks.TESTNET);
   assert.deepEqual(decoded.memo, { type: "hash", value: hash });
 });
+
+test("decodeEnvelope keeps a memoId as a decimal string", () => {
+  // Above Number.MAX_SAFE_INTEGER, so it must not pass through a JS number.
+  const id = "18446744073709551615";
+  const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.id(id)), Networks.TESTNET);
+  assert.deepEqual(decoded.memo, { type: "id", value: id });
+});
