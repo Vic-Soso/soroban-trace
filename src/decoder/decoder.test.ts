@@ -134,3 +134,31 @@ test("decodeEnvelope keeps a memoId as a decimal string", () => {
   const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.id(id)), Networks.TESTNET);
   assert.deepEqual(decoded.memo, { type: "id", value: id });
 });
+
+test("decodeMemo returns undefined for memoNone", () => {
+  assert.equal(decodeMemo(xdr.Memo.memoNone()), undefined);
+  assert.equal(decodeEnvelope(buildPaymentTxXdr(Memo.none()), Networks.TESTNET).memo, undefined);
+});
+
+test("decodeEnvelope decodes the memo of a legacy v0 envelope", () => {
+  const hash = "ef".repeat(32);
+  const v1 = xdr.TransactionEnvelope.fromXDR(buildPaymentTxXdr(Memo.return(hash)), "base64").v1().tx();
+  const v0 = xdr.TransactionEnvelope.envelopeTypeTxV0(
+    new xdr.TransactionV0Envelope({
+      tx: new xdr.TransactionV0({
+        sourceAccountEd25519: v1.sourceAccount().ed25519(),
+        fee: v1.fee(),
+        seqNum: v1.seqNum(),
+        timeBounds: null,
+        memo: v1.memo(),
+        operations: v1.operations(),
+        // The typings declare no constructor for this void-only union.
+        ext: new (xdr.TransactionV0Ext as unknown as new (arm: number) => xdr.TransactionV0Ext)(0),
+      }),
+      signatures: [],
+    }),
+  );
+  const decoded = decodeEnvelope(v0.toXDR("base64"), Networks.TESTNET);
+  assert.equal(decoded.envelopeType, "envelopeTypeTxV0");
+  assert.deepEqual(decoded.memo, { type: "return", value: hash });
+});
