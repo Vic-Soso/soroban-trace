@@ -121,3 +121,9 @@ test("decodeEnvelope includes the hex hash of a memoReturn", () => {
   const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.return(hash)), Networks.TESTNET);
   assert.deepEqual(decoded.memo, { type: "return", value: hash });
 });
+
+test("decodeEnvelope includes the hex hash of a memoHash", () => {
+  const hash = "ab".repeat(32);
+  const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.hash(hash)), Networks.TESTNET);
+  assert.deepEqual(decoded.memo, { type: "hash", value: hash });
+});
