@@ -3,20 +3,35 @@ import test from "node:test";
 import {
   Account,
   Address,
+  Asset,
   BASE_FEE,
   Contract,
   Keypair,
   Memo,
   Networks,
+  Operation,
   TransactionBuilder,
   nativeToScVal,
   xdr,
 } from "@stellar/stellar-sdk";
-import { decodeEnvelope } from "./envelope.js";
+import { decodeEnvelope, decodeMemo } from "./envelope.js";
 import { summarizeLedgerKey } from "./footprint.js";
 import { formatScVal, stringifyScVal } from "./scval.js";
 
 const SAMPLE_CONTRACT = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+
+function buildPaymentTxXdr(memo: Memo): string {
+  const kp = Keypair.random();
+  const account = new Account(kp.publicKey(), "100");
+  return new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(
+      Operation.payment({ destination: kp.publicKey(), asset: Asset.native(), amount: "1" }),
+    )
+    .addMemo(memo)
+    .setTimeout(60)
+    .build()
+    .toXDR();
+}
 
 function buildSampleSorobanTxXdr(): string {
   const kp = Keypair.random();
@@ -99,4 +114,10 @@ test("summarizeLedgerKey includes keySummary for contractData keys", () => {
   assert.equal(summary.durability, "persistent");
   assert.equal(summary.contractId, SAMPLE_CONTRACT);
   assert.deepEqual(summary.keySummary, { type: "symbol", value: "balance" });
+});
+
+test("decodeEnvelope includes the hex hash of a memoReturn", () => {
+  const hash = "cd".repeat(32);
+  const decoded = decodeEnvelope(buildPaymentTxXdr(Memo.return(hash)), Networks.TESTNET);
+  assert.deepEqual(decoded.memo, { type: "return", value: hash });
 });
