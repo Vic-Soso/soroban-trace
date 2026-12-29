@@ -59,6 +59,8 @@ export function decodeEnvelope(
       memo = { type: "id", value: txMemo.id().toString() };
     } else if (memoKind === "memoHash") {
       memo = { type: "hash", value: Buffer.from(txMemo.hash()).toString("hex") };
+    } else if (memoKind === "memoReturn") {
+      memo = { type: "return", value: Buffer.from(txMemo.retHash()).toString("hex") };
     } else if (memoKind !== "memoNone") {
       memo = { type: memoKind };
     }
