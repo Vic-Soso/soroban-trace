@@ -64,6 +64,7 @@ export function decodeEnvelope(
     sequence = tx.seqNum().toString();
     rawOps = tx.operations();
     signatureCount = v0.signatures().length;
+    memo = decodeMemo(tx.memo());
   }
 
   const operations = rawOps.map((op, index) => decodeOperation(op, index));
